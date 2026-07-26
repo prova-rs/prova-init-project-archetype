@@ -1,0 +1,27 @@
+{% raw %}name: Proofs
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  proofs:
+    name: Prova
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs a released prova, puts it on PATH, and runs the suite declared in
+      # .prova/prova.toml — the same command you run locally (`prova`), so local and CI can't drift.
+      #
+      # Two things worth knowing about the starter suite here:
+      #   * The `soak` proof is capability-gated on PROVA_SOAK, so it SKIPS in CI. A skip is the
+      #     correct outcome, not a problem — set the variable on a scheduled workflow if you want it.
+      #   * Docker IS available on the ubuntu runner, so proofs you add that provision a real
+      #     container will actually run. Anything gated on `requires` that isn't available skips
+      #     cleanly rather than failing.
+      #
+      # Pin a specific prova with `with: { version: v0.11.0 }`; omit it to take the action's default.
+      - name: Run the proof suite
+        uses: prova-rs/run-action@v1
+{% endraw %}

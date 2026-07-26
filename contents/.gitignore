@@ -1,4 +1,9 @@
 .DS_Store
-# Generated LuaLS IDE artifacts — prova regenerates these on every run; the manifest and plugins
-# under .prova/ ARE tracked.
+# The LuaLS editor pointer. prova regenerates it and it holds machine-local absolute paths, so it is
+# per-machine rather than shared. Everything else under .prova/ — the manifest, config.lua, plugins/
+# — IS tracked: that is your project's source.
 /.luarc.json
+# Nothing here for prova's generated state, deliberately. The --last-failed record and held-topology
+# run-state live in .prova/var/, which ships its own `.gitignore` of `*`. That self-ignore composes
+# recursively — every package ignores its own state, at any depth — so this file never needs an entry
+# for it, and adding one is redundant.

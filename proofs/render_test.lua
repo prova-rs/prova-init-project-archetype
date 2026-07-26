@@ -1,4 +1,4 @@
--- The proof that `prova init default` produces a *working* prova project — not just files on disk,
+-- The proof that `prova init project` produces a *working* prova project — not just files on disk,
 -- but a project whose own proof suite runs green, with the shared `lib` plugin wired and the `soak`
 -- capability actually gating a test. Black-box throughout: render into a tempdir, then drive the
 -- rendered project's `prova` and read its report. No white-box peeking at the archetype internals.
@@ -20,7 +20,7 @@ end)
 
 -- Layout + no un-rendered `{{ }}` markers, via the declarative harness on the existing render.
 archetect.verify(rendered, {
-	name = "prova-init-default",
+	name = "prova-init-project",
 	expected_files = {
 		".prova/prova.toml",
 		".prova/config.lua",
@@ -28,15 +28,42 @@ archetect.verify(rendered, {
 		".prova/plugins/lib/prova.toml",
 		"proofs/example_test.lua",
 		".gitignore",
+		".github/workflows/proofs.yaml",
 	},
 })
+
+-- The CI half of "works out of the box". `expected_files` above proves the workflow was rendered;
+-- this proves it is a real workflow rather than a plausible-looking file: valid YAML, triggered on
+-- push and PR, and actually wired to the action that installs prova and runs the suite. A `{% raw %}`
+-- slip or a renamed action would leave the file present and the CI silently doing nothing.
+prova.test("the generated CI workflow is valid and runs the suite via run-action", function(t)
+	local tree = t:use(rendered)
+	local doc = yaml.decode(fs.read(tree.path .. "/.github/workflows/proofs.yaml"))
+
+	t:expect(doc.name):equals("Proofs")
+	t:expect(doc.on.pull_request ~= nil, "must run on pull requests"):equals(true)
+	t:expect(doc.on.push.branches):equals({ "main" })
+
+	local steps = doc.jobs.proofs.steps
+	local uses = {}
+	for _, step in ipairs(steps) do
+		if step.uses then
+			table.insert(uses, step.uses)
+		end
+	end
+	t:expect(uses):contains("actions/checkout@v4")
+	t:expect(uses):contains("prova-rs/run-action@v1")
+
+	-- No un-rendered template markers survived the `{% raw %}` wrapper.
+	t:expect(fs.read(tree.path .. "/.github/workflows/proofs.yaml")):never():contains("{%")
+end)
 
 --- Run `prova --format json` in `dir` and return the `run_finished` summary event (or nil).
 local function run_suite(dir, env)
 	local r = shell.run(PROVA .. " --format json", { cwd = dir, env = env })
 	local summary
 	for line in r.stdout:gmatch("[^\n]+") do
-		local ok, ev = pcall(prova.parse.json, line)
+		local ok, ev = pcall(json.decode, line)
 		if ok and type(ev) == "table" and ev.type == "run_finished" then
 			summary = ev
 		end

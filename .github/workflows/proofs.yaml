@@ -1,0 +1,28 @@
+name: Proofs
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  proofs:
+    name: Prova
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # This archetype proves itself: the suite renders it into a tempdir and then drives the RENDERED
+      # project's own `prova`, so "it generated files" is never mistaken for "it works". Both the outer
+      # run and the nested one use the prova this action puts on PATH.
+      #
+      # Green here is the gate on releasing, and a release is what updates this archetype's entry in
+      # the package-registry (`archetypes/project.toml`, derived from archetype.yaml's `prova:` block).
+      # So this workflow is what stands between a broken archetype and a registered one.
+      #
+      # `version:` is pinned deliberately rather than taking the action's default: the suite is only
+      # green against a prova that has `yaml.decode` and the `.prova/var/` state directory. Bump this
+      # in the same change that moves the `v1` tag.
+      - name: Run the archetype's proofs
+        uses: prova-rs/run-action@v1
+        with:
+          version: v0.13.0
