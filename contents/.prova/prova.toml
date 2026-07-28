@@ -7,3 +7,28 @@
 proofs      = ["proofs"]           # directory-name patterns; your proof suites live in the open
 config      = ".prova/config.lua"  # the runtime companion — where capabilities are registered
 plugin_root = ".prova/plugins"     # this project's own plugins; `require("<dir>")` reaches each one
+
+# ── The CI profile ───────────────────────────────────────────────────────────────────────────
+#
+# `prova --profile ci` in your pipeline. It exists mainly for `must_run`, which is the inverse of
+# a test's `requires`:
+#
+#   requires  — a fact about a TEST ("I need docker"). Absent → the test SKIPS, with a reason.
+#               Right on a laptop, where a missing tool should not fail your morning.
+#   must_run  — a promise about an ENVIRONMENT ("here, docker is provided"). Absent → the whole
+#               run FAILS, before anything executes.
+#
+# Without the second one, a CI box that lost its Docker daemon skips every Docker test and still
+# exits 0 — "we answered everything" reading identically to "we could not ask anything". A typo'd
+# capability name skips exactly as quietly.
+#
+# List what your pipeline genuinely guarantees. Guarantees are unioned with [run]'s and can never
+# be subtracted, so a profile can tighten the bar and never relax it.
+[profiles.ci]
+must_run = []                      # e.g. ["docker"], ["docker", "dotnet >= 9"]
+
+# Declare the prova this suite needs, and an older binary says so up front instead of failing
+# mid-run on a feature it does not have. Write `>=`: the value is a semver RANGE, so a bare
+# "0.14" means "^0.14" and would refuse 0.15 and later.
+# [requires]
+# prova = ">= 0.14"
