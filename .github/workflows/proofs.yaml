@@ -20,9 +20,9 @@ jobs:
       # So this workflow is what stands between a broken archetype and a registered one.
       #
       # `version:` is pinned deliberately rather than taking the action's default: the suite is only
-      # green against a prova that has `yaml.decode` and the `.prova/var/` state directory. Bump this
+      # green against a prova that reads the package vocabulary. Bump this
       # in the same change that moves the `v1` tag.
       - name: Run the archetype's proofs
         uses: prova-rs/run-action@v1
         with:
-          version: v0.13.0
+          version: v0.16.0
