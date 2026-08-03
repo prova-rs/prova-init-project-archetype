@@ -1,11 +1,11 @@
--- The project's shared library plugin. Anything reused across proof suites — helpers, shared
+-- The project's shared library package. Anything reused across proof suites — helpers, shared
 -- fixtures, topologies — lives here, and `require("lib")` reaches it from any proof. This starter
 -- shows both shapes; grow it into your project's real shared surface (and rename it if you like:
--- the directory name under .prova/plugins/ is the require() name).
+-- the directory name under .prova/packages/ is the require() name).
 
 local lib = {}
 
---- A pure helper — the smallest thing that proves the shared plugin is wired.
+--- A pure helper — the smallest thing that proves the shared package is wired.
 ---@param name string
 ---@return string
 function lib.greeting(name)

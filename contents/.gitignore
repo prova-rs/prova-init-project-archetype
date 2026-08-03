@@ -1,6 +1,6 @@
 .DS_Store
 # The LuaLS editor pointer. prova regenerates it and it holds machine-local absolute paths, so it is
-# per-machine rather than shared. Everything else under .prova/ — the manifest, config.lua, plugins/
+# per-machine rather than shared. Everything else under .prova/ — the manifest, config.lua, packages/
 # — IS tracked: that is your project's source.
 /.luarc.json
 # Nothing here for prova's generated state, deliberately. The --last-failed record and held-topology

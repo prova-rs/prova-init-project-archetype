@@ -3,7 +3,7 @@
 An [Archetect](https://github.com/archetect/archetect) archetype that scaffolds a
 [Prova](https://github.com/prova-rs/prova) **package** — one `prova.toml`-rooted unit that runs its own
 proofs. This is the default shape: prova's own files tucked into a `.prova/` nook, a shared `lib`
-plugin ready to grow into, and a starter proof suite that runs green the moment it lands.
+package ready to grow into, and a starter proof suite that runs green the moment it lands.
 
 It's wired into prova's built-in `prova init` catalog, so the usual way to use it is:
 
@@ -14,8 +14,8 @@ prova init project
 (or `archetect render https://github.com/prova-rs/prova-init-project-archetype.git#v1` directly).
 
 Its sibling is
-[`prova-init-plugin-archetype`](https://github.com/prova-rs/prova-init-plugin-archetype): the same
-package shape, but its `prova.toml` also wears the `[plugin]` hat and it ships an entry module plus a
+[`prova-init-package-archetype`](https://github.com/prova-rs/prova-init-package-archetype): the same
+package shape, but its `prova.toml` also wears the `[package]` hat and it ships an entry module plus a
 self-test.
 
 ## Prompts
@@ -42,10 +42,10 @@ added, the headless render starts failing and the interface change becomes visib
 └── .prova/                 the nook: prova's own files, out of the way
     ├── prova.toml          the manifest — home is the nook's PARENT (the project root)
     ├── config.lua          the runtime companion — where capabilities are registered
-    └── plugins/
+    └── packages/
         ├── README.md
         └── lib/            the project's shared library
-            ├── prova.toml  its [plugin] manifest — `lib` is a package too
+            ├── prova.toml  its [package] manifest — `lib` is a package too
             ├── init.lua    the namespace — `require("lib")` from any proof
             └── README.md
 ```
@@ -62,7 +62,7 @@ whatever runs your builds; the manifest is the whole contract.
 
 The manifest sits at `.prova/prova.toml` (the hidden-nested layout), which means **home is the project
 root** — the nook's parent. So `proofs/` stays visible at the root where an editor attaches, while
-`config` and `plugin_root` point *into* the nook. See prova's
+`config` and `packages` point *into* the nook. See prova's
 [layout design doc](https://github.com/prova-rs/prova/blob/main/docs/design/ide-and-layout.md) for the
 four manifest locations and why the root is always the base.
 

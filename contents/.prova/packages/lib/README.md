@@ -1,4 +1,4 @@
-# `lib` — the project's shared library plugin
+# `lib` — the project's shared library package
 
 Shared code for your proof suites: helpers, fixtures, and topologies that more than one suite needs.
 `require("lib")` reaches it from any proof (the directory name here is the `require()` name).

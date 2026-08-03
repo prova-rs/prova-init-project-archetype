@@ -1,9 +1,9 @@
 -- Starter proofs — delete them once your own exist; they're here to show the shape of a suite and
 -- that the scaffold works end to end. Run `prova` from the project root.
 
-local lib = require("lib") -- the project's shared library plugin (.prova/plugins/lib)
+local lib = require("lib") -- the project's shared library package (.prova/packages/lib)
 
-prova.test("the shared library plugin is wired", function(t)
+prova.test("the shared library package is wired", function(t)
 	t:expect(lib.greeting("prova")):equals("hello, prova")
 end)
 

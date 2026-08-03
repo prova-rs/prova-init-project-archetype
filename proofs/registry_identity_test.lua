@@ -4,7 +4,7 @@
 --- converges the registry onto the org's repos, and each repo dispatches on `release: published` for
 --- latency. Both paths derive this archetype's `archetypes/<init_key>.toml` entry from the fields
 --- declared in `archetype.yaml` — and both paths SKIP a repo that declares no `prova.init_key`, the
---- same way they skip a repo with no `[plugin]` manifest.
+--- same way they skip a repo with no `[package]` manifest.
 ---
 --- A skip is silent by design (most org repos are not archetypes), which is exactly the hazard: drop
 --- or typo the declaration and this archetype quietly stops being registrable, with nothing red

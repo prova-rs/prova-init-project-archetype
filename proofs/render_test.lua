@@ -1,5 +1,5 @@
 -- The proof that `prova init project` produces a *working* prova project — not just files on disk,
--- but a project whose own proof suite runs green, with the shared `lib` plugin wired and the `soak`
+-- but a project whose own proof suite runs green, with the shared `lib` package wired and the `soak`
 -- capability actually gating a test. Black-box throughout: render into a tempdir, then drive the
 -- rendered project's `prova` and read its report. No white-box peeking at the archetype internals.
 --
@@ -24,8 +24,8 @@ archetect.verify(rendered, {
 	expected_files = {
 		".prova/prova.toml",
 		".prova/config.lua",
-		".prova/plugins/lib/init.lua",
-		".prova/plugins/lib/prova.toml",
+		".prova/packages/lib/init.lua",
+		".prova/packages/lib/prova.toml",
 		"proofs/example_test.lua",
 		".gitignore",
 		".github/workflows/proofs.yaml",
@@ -74,7 +74,7 @@ end
 prova.describe("the rendered project", function()
 	-- The load-bearing proof: the scaffolded suite passes on its own, and the soak gate skips (not
 	-- fails) the one capability-gated proof when PROVA_SOAK is absent. That transitively proves the
-	-- `lib` plugin loads (the shared-library proof requires it) and that config.lua registered `soak`.
+	-- `lib` package loads (the shared-library proof requires it) and that config.lua registered `soak`.
 	prova.test("runs green, with the soak proof skipped", function(t)
 		local tree = t:use(rendered)
 		local r, summary = run_suite(tree.path, nil)
