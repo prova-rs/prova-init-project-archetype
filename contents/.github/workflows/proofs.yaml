@@ -9,9 +9,9 @@ jobs:
     name: Prova
     runs-on: ubuntu-latest
     steps:
-      # Actions are pinned to full commit SHAs, with the version in a trailing comment. Tags move;
-      # a SHA cannot. Dependabot (package-ecosystem: github-actions) keeps the pins current.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Actions ride floating major tags: compatible fixes arrive without a bump in every project.
+      # If your policy requires commit SHAs, pin them here (`uses: owner/action@<sha> # vX.Y.Z`).
+      - uses: actions/checkout@v4
 
       # Installs a released prova, puts it on PATH, and runs the suite declared in
       # .prova/prova.toml — the same command you run locally (`prova`), so local and CI can't drift.
@@ -25,5 +25,5 @@ jobs:
       #
       # Pin a specific prova with `with: { version: v0.11.0 }`; omit it to take the action's default.
       - name: Run the proof suite
-        uses: prova-rs/run-action@e5eb3e084f562dde55ed2857029dc03eb2e80ec6 # v1.0.49
+        uses: prova-rs/run-action@v1
 {% endraw %}

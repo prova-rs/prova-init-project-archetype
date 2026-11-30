@@ -50,17 +50,9 @@ prova.test("the generated CI workflow is valid and runs the suite via run-action
 			table.insert(uses, step.uses)
 		end
 	end
-	-- Every action is pinned to a full commit SHA (the version rides in a trailing comment), so a
-	-- project whose policy forbids moving tags can adopt the workflow as rendered.
-	local names = {}
-	for _, u in ipairs(uses) do
-		local name, ref = u:match("^([^@]+)@(.+)$")
-		t:expect(ref ~= nil and ref:match("^%x+$") ~= nil and #ref == 40, u .. " is not pinned to a commit SHA")
-			:equals(true)
-		table.insert(names, name)
-	end
-	t:expect(names):contains("actions/checkout")
-	t:expect(names):contains("prova-rs/run-action")
+	-- Floating major tags on purpose: a project picks up compatible fixes without bumping a pin.
+	t:expect(uses):contains("actions/checkout@v4")
+	t:expect(uses):contains("prova-rs/run-action@v1")
 
 	-- No un-rendered template markers survived the `{% raw %}` wrapper.
 	t:expect(fs.read(tree.path .. "/.github/workflows/proofs.yaml")):never():contains("{%")
