@@ -4,9 +4,15 @@
 # visible at the project root (the nook's parent — discovery walks up to it). Every path below
 # resolves against that root.
 [run]
-proofs      = ["proofs"]           # directory-name patterns; your proof suites live in the open
-config      = ".prova/config.lua"  # the runtime companion — where capabilities are registered
-packages    = ".prova/packages"    # this project's own packages; `require("<dir>")` reaches each one
+proofs   = ["proofs"]           # directory-name patterns; your proof suites live in the open
+packages = ".prova/packages"    # this project's own packages; `require("<dir>")` reaches each one
+
+# Capabilities: facts about the environment that `requires` (skip if absent) and `must_run` (fail if
+# absent) refer to. Tools on PATH need no entry. `soak` is a fact no tool can express, so it is a Lua
+# predicate exported by the `lib` package (`capabilities.soak` in .prova/packages/lib/init.lua).
+# `prova learn capabilities` has the full grammar; `prova capabilities` probes them.
+[capabilities]
+soak = { package = "lib", capability = "soak" }
 
 # ── The CI profile ───────────────────────────────────────────────────────────────────────────
 #
@@ -29,6 +35,6 @@ must_run = []                      # e.g. ["docker"], ["docker", "dotnet >= 9"]
 
 # Declare the prova this suite needs, and an older binary says so up front instead of failing
 # mid-run on a feature it does not have. Write `>=`: the value is a semver RANGE, so a bare
-# "0.16" means "^0.16" and would refuse 0.17 and later.
+# "0.30" means "^0.30" and would refuse 0.31 and later.
 [requires]
-prova = ">= 0.16"
+prova = ">= 0.30"

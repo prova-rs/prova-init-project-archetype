@@ -20,9 +20,9 @@ jobs:
       # So this workflow is what stands between a broken archetype and a registered one.
       #
       # `version:` is pinned deliberately rather than taking the action's default: the suite is only
-      # green against a prova that reads the package vocabulary. Bump this
+      # green against a prova that reads [capabilities] and the 0.30 floor the rendered manifest declares. Bump this
       # in the same change that moves the `v1` tag.
       - name: Run the archetype's proofs
         uses: prova-rs/run-action@v1
         with:
-          version: v0.16.0
+          version: v0.30.14

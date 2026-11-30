@@ -23,10 +23,9 @@ archetect.verify(rendered, {
 	name = "prova-init-project",
 	expected_files = {
 		".prova/prova.toml",
-		".prova/config.lua",
 		".prova/packages/lib/init.lua",
 		".prova/packages/lib/prova.toml",
-		"proofs/example_test.lua",
+		"proofs/example.prova.lua",
 		".gitignore",
 		".github/workflows/proofs.yaml",
 	},
@@ -51,11 +50,36 @@ prova.test("the generated CI workflow is valid and runs the suite via run-action
 			table.insert(uses, step.uses)
 		end
 	end
-	t:expect(uses):contains("actions/checkout@v4")
-	t:expect(uses):contains("prova-rs/run-action@v1")
+	-- Every action is pinned to a full commit SHA (the version rides in a trailing comment), so a
+	-- project whose policy forbids moving tags can adopt the workflow as rendered.
+	local names = {}
+	for _, u in ipairs(uses) do
+		local name, ref = u:match("^([^@]+)@(.+)$")
+		t:expect(ref ~= nil and ref:match("^%x+$") ~= nil and #ref == 40, u .. " is not pinned to a commit SHA")
+			:equals(true)
+		table.insert(names, name)
+	end
+	t:expect(names):contains("actions/checkout")
+	t:expect(names):contains("prova-rs/run-action")
 
 	-- No un-rendered template markers survived the `{% raw %}` wrapper.
 	t:expect(fs.read(tree.path .. "/.github/workflows/proofs.yaml")):never():contains("{%")
+end)
+
+-- A fresh project starts on prova's current surface: no retired keys, no stale floor, no retired proof
+-- spelling. A standards package that checks for any of these must pass a just-scaffolded project.
+prova.test("the rendered project uses no retired prova surface", function(t)
+	local tree = t:use(rendered)
+	local manifest = toml.decode(fs.read(tree.path .. "/.prova/prova.toml"))
+
+	t:expect(manifest.run.config, "[run] config is retired; capabilities live in [capabilities]"):equals(nil)
+	t:expect(manifest.capabilities.soak ~= nil, "soak must be declared in [capabilities]"):equals(true)
+	t:expect(manifest.requires.prova):equals(">= 0.30")
+	t:expect(fs.exists(tree.path .. "/.prova/config.lua"), "the retired companion must not render"):equals(false)
+
+	local r = shell.run(PROVA .. " run --list", { cwd = tree.path })
+	t:expect(r.code, "prova run --list failed:\n" .. r.stderr):equals(0)
+	t:expect(r.stdout .. r.stderr):never():contains("deprecated")
 end)
 
 --- Run `prova --format json` in `dir` and return the `run_finished` summary event (or nil).
@@ -74,7 +98,7 @@ end
 prova.describe("the rendered project", function()
 	-- The load-bearing proof: the scaffolded suite passes on its own, and the soak gate skips (not
 	-- fails) the one capability-gated proof when PROVA_SOAK is absent. That transitively proves the
-	-- `lib` package loads (the shared-library proof requires it) and that config.lua registered `soak`.
+	-- `lib` package loads (the shared-library proof requires it) and that the `[capabilities]` entry resolves `soak` from it.
 	prova.test("runs green, with the soak proof skipped", function(t)
 		local tree = t:use(rendered)
 		local r, summary = run_suite(tree.path, nil)
