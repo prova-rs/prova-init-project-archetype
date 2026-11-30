@@ -59,9 +59,9 @@ CI is wired the same way you run it locally: the workflow's only real step is
 [`prova-rs/run-action`](https://github.com/prova-rs/run-action), which installs a released prova,
 puts it on PATH, and runs the suite the manifest declares. There is no separate CI command to keep in
 step with the local one — `prova` is both. Not on GitHub? Delete `.github/` and run `prova` from
-whatever runs your builds; the manifest is the whole contract. Both actions in the workflow are pinned
-to full commit SHAs with the version in a trailing comment, so it satisfies policies that forbid
-moving tags; let Dependabot keep the pins current.
+whatever runs your builds; the manifest is the whole contract. Both actions ride floating major tags
+(`@v4`, `@v1`), so compatible fixes arrive without a bump. A project whose policy requires commit
+SHAs pins them in its own copy.
 
 The manifest sits at `.prova/prova.toml` (the hidden-nested layout), which means **home is the project
 root** — the nook's parent. So `proofs/` stays visible at the root where an editor attaches, while
