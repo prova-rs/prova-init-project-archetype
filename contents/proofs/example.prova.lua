@@ -12,7 +12,7 @@ prova.test("shared fixtures come from the library", function(t)
 	t:expect(t:use(lib.counter).value):equals(0)
 end)
 
--- A capability-gated proof. `soak` is registered in .prova/config.lua and is present only when
+-- A capability-gated proof. `soak` is declared in .prova/prova.toml and is present only when
 -- PROVA_SOAK is set, so this skips gracefully in a normal run and executes under `PROVA_SOAK=1` —
 -- no new flags at the call site, just `requires`.
 prova.test("soak: the suite holds up under an extended run", { requires = { "soak" } }, function(t)

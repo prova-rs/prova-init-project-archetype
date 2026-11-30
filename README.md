@@ -38,15 +38,16 @@ added, the headless render starts failing and the interface change becomes visib
 ├── .github/workflows/
 │   └── proofs.yaml         CI: installs prova and runs the suite on push + PR
 ├── proofs/
-│   └── example_test.lua    starter suite — replace with your own proofs
+│   └── example.prova.lua   starter suite — replace with your own proofs
 └── .prova/                 the nook: prova's own files, out of the way
-    ├── prova.toml          the manifest — home is the nook's PARENT (the project root)
-    ├── config.lua          the runtime companion — where capabilities are registered
+    ├── prova.toml          the manifest — home is the nook's PARENT (the project root);
+    │                       declares [capabilities] and requires prova >= 0.30
     └── packages/
         ├── README.md
         └── lib/            the project's shared library
             ├── prova.toml  its [package] manifest — `lib` is a package too
-            ├── init.lua    the namespace — `require("lib")` from any proof
+            ├── init.lua    the namespace — `require("lib")` from any proof; exports the
+            │               `soak` capability predicate
             └── README.md
 ```
 
@@ -55,14 +56,16 @@ held-topology run-state live in `.prova/var/`, which carries its own `.gitignore
 generated ever needs a line in the project's ignore file, at any nesting depth.
 
 CI is wired the same way you run it locally: the workflow's only real step is
-[`prova-rs/run-action@v1`](https://github.com/prova-rs/run-action), which installs a released prova,
+[`prova-rs/run-action`](https://github.com/prova-rs/run-action), which installs a released prova,
 puts it on PATH, and runs the suite the manifest declares. There is no separate CI command to keep in
 step with the local one — `prova` is both. Not on GitHub? Delete `.github/` and run `prova` from
-whatever runs your builds; the manifest is the whole contract.
+whatever runs your builds; the manifest is the whole contract. Both actions in the workflow are pinned
+to full commit SHAs with the version in a trailing comment, so it satisfies policies that forbid
+moving tags; let Dependabot keep the pins current.
 
 The manifest sits at `.prova/prova.toml` (the hidden-nested layout), which means **home is the project
 root** — the nook's parent. So `proofs/` stays visible at the root where an editor attaches, while
-`config` and `packages` point *into* the nook. See prova's
+`packages` points *into* the nook. See prova's
 [layout design doc](https://github.com/prova-rs/prova/blob/main/docs/design/ide-and-layout.md) for the
 four manifest locations and why the root is always the base.
 

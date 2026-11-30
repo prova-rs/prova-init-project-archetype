@@ -3,7 +3,7 @@
 # both audiences: archetect shows it when listing, and it is the projection source for the
 # `description` in this archetype's package-registry entry (where it is what someone choosing an
 # archetype reads).
-description: "A prova package — the .prova/ nook (manifest, config, shared lib plugin) plus a starter proof suite"
+description: "A prova package — the .prova/ nook (manifest, shared lib package) plus a starter proof suite"
 authors: ["Jimmie Fulton <jimmie.fulton@gmail.com>"]
 
 requires:
