@@ -6,3 +6,10 @@ proofs = ["proofs"]
 
 [luals]
 manage = "auto" # this repo already owns its .luarc.json; prova stays a guest
+
+# The design docs are the spec: each normative sentence about what the archetype renders carries a
+# `<!-- claim: id -->` anchor, and each proof names the claims it discharges with `covers`. `prova
+# owed` lists claims no proof covers; `prova specs backfill` lists proofs no claim backs.
+[[specs.source]]
+type = "directory"
+path = "docs/design"

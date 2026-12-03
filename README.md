@@ -69,6 +69,32 @@ root** — the nook's parent. So `proofs/` stays visible at the root where an ed
 [layout design doc](https://github.com/prova-rs/prova/blob/main/docs/design/ide-and-layout.md) for the
 four manifest locations and why the root is always the base.
 
+## Design
+
+The design docs in [`docs/design/`](docs/design/) are the spec. They state what the archetype
+guarantees about what it renders:
+
+- [Rendering](docs/design/rendering.md) — the promptless interface and the layout on disk.
+- [Manifest](docs/design/manifest.md) — what `.prova/prova.toml` declares.
+- [CI](docs/design/ci.md) — the rendered GitHub Actions workflow.
+- [Starter suite](docs/design/starter-suite.md) — how the starter proofs behave when you run them.
+- [Registry identity](docs/design/registry.md) — what `archetype.yaml` declares for registration.
+
+Each normative sentence carries a `<!-- claim: id -->` anchor. Each proof in `proofs/` names the
+claims it discharges with `covers`. The root `prova.toml` declares `docs/design` as a spec source,
+so prova reconciles the two in both directions:
+
+```sh
+prova owed             # claims no proof covers
+prova specs backfill   # proofs no claim backs; exits non-zero if any
+prova attest           # every claim covered by a proof that passed in the last run; exits non-zero if not
+```
+
+When you change what the archetype renders, change the doc first. Anchor the new sentence, watch
+`prova owed` list it, then add or extend a proof that `covers` it. CI runs `prova attest` and
+`prova specs backfill` after the suite, so a claim without a passing proof, or a proof without a
+claim, fails the build.
+
 ## Testing locally
 
 The archetype carries its own black-box proof suite: render into a tempdir, then run the *rendered*
@@ -77,6 +103,8 @@ project's `prova` and read its report — so "it generated files" is never mista
 ```sh
 prova                             # the archetype's own proofs
 PROVA_BIN=/path/to/prova prova    # pin the binary under test
+prova attest                      # then: every claim in docs/design/ proven by that run
+prova specs backfill              # and every proof backed by a claim
 ```
 
 While iterating before cutting a `v1` tag, render against the local working copy with `--local`:

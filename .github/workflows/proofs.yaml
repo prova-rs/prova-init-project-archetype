@@ -20,9 +20,19 @@ jobs:
       # So this workflow is what stands between a broken archetype and a registered one.
       #
       # `version:` is pinned deliberately rather than taking the action's default: the suite is only
-      # green against a prova that reads [capabilities] and the 0.30 floor the rendered manifest declares. Bump this
-      # in the same change that moves the `v1` tag.
+      # green against a prova that reads [capabilities] and the 0.30 floor the rendered manifest declares,
+      # and that has `prova attest` and `prova specs backfill` for the steps below. Bump this in the
+      # same change that moves the `v1` tag.
       - name: Run the archetype's proofs
         uses: prova-rs/run-action@v1
         with:
-          version: v0.30.14
+          version: v0.30.15
+
+      # The design docs are the spec (docs/design/): every claim there must be evidenced by a proof
+      # that passed in the run above, and every proof must be backed by a claim. The action leaves
+      # prova on PATH and the run record in .prova/var/.
+      - name: Every claim proven
+        run: prova attest
+
+      - name: Every proof backed by a claim
+        run: prova specs backfill
