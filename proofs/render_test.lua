@@ -41,6 +41,7 @@ local EXPECTED_FILES = {
 	".prova/packages/lib/prova.toml",
 	".prova/packages/lib/README.md",
 	"proofs/example.prova.lua",
+	"docs/design/README.md",
 	".gitignore",
 	".github/workflows/proofs.yaml",
 }
@@ -134,6 +135,41 @@ prova.test("the rendered project uses no retired prova surface", {
 	t:expect(r.stdout .. r.stderr):never():contains("deprecated")
 end)
 
+-- The rendered CI gates the spec chain: the suite first, so the run record exists, then attest and
+-- backfill. Out of order, attest would read no record and fail every claim.
+prova.test("the generated CI workflow gates the spec chain after the suite", {
+	covers = C .. "ci-gates-the-chain",
+}, function(t)
+	local tree = t:use(rendered)
+	local doc = yaml.decode(fs.read(tree.path .. "/.github/workflows/proofs.yaml"))
+
+	local suite, attest, backfill
+	for i, step in ipairs(doc.jobs.proofs.steps) do
+		if step.uses == "prova-rs/run-action@v1" then
+			suite = i
+		elseif step.run == "prova attest" then
+			attest = i
+		elseif step.run == "prova specs backfill" then
+			backfill = i
+		end
+	end
+	t:expect(suite ~= nil, "the suite step must exist"):equals(true)
+	t:expect(attest ~= nil, "a `prova attest` step must exist"):equals(true)
+	t:expect(backfill ~= nil, "a `prova specs backfill` step must exist"):equals(true)
+	t:expect(attest > suite, "attest must run after the suite"):equals(true)
+	t:expect(backfill > attest, "backfill must run after attest"):equals(true)
+end)
+
+prova.test("the rendered manifest declares docs/design as its spec source", {
+	covers = M .. "declares-spec-source",
+}, function(t)
+	local tree = t:use(rendered)
+	local manifest = toml.decode(fs.read(tree.path .. "/.prova/prova.toml"))
+	t:expect(manifest.specs ~= nil, "the manifest must carry [specs]"):equals(true)
+	t:expect(manifest.specs.source):equals({ { type = "directory", path = "docs/design" } })
+	t:expect(fs.exists(tree.path .. "/docs/design/README.md"), "the declared source must exist"):equals(true)
+end)
+
 --- Run `prova --format json` in `dir` and return the `run_finished` summary event (or nil).
 local function run_suite(dir, env)
 	local r = shell.run(PROVA .. " --format json", { cwd = dir, env = env })
@@ -172,5 +208,65 @@ prova.describe("the rendered project", function()
 		t:expect(r.code, "prova exited non-zero:\n" .. r.stderr):equals(0)
 		t:expect(summary.skipped, "nothing should skip once soak is available"):equals(0)
 		t:expect(summary.failed, "the soak run had failures"):equals(0)
+	end)
+end)
+
+-- The spec chain, end to end, in a project of its own: these proofs leave a run record behind and read
+-- it back, so they must not share a tree with the proofs above, whose nested runs would overwrite it.
+local chained = prova.fixture("chained", Scope.File, function(ctx)
+	return archetect.render({
+		source = ARCHETYPE,
+		destination = ctx:tempdir(),
+	})
+end)
+
+--- Run one prova verb in `dir`; return its exit code and its stdout and stderr together.
+local function verb(dir, args, env)
+	local r = shell.run(PROVA .. " " .. args, { cwd = dir, env = env })
+	return r.code, r.stdout .. r.stderr
+end
+
+prova.describe("the rendered project's spec chain", function()
+	-- The default run: the CI shape. Every claim attests, every proof is backed, nothing is unproven.
+	-- The attest count is asserted, not just its exit: attest exits zero when there are no claims at
+	-- all, so a starter spec that lost its anchors would otherwise pass here.
+	prova.test("is green after a default run", {
+		covers = { S .. "chain-green", S .. "starter-proofs-bound" },
+	}, function(t)
+		local tree = t:use(chained)
+		local r, summary = run_suite(tree.path, nil)
+		t:expect(r.code, "prova exited non-zero:\n" .. r.stderr):equals(0)
+		t:expect(summary.skipped, "the soak proof skips by default"):equals(1)
+
+		local code, out = verb(tree.path, "specs backfill")
+		t:expect(code, "prova specs backfill:\n" .. out):equals(0)
+		t:expect(out):contains("nothing to backfill")
+
+		code, out = verb(tree.path, "attest")
+		t:expect(code, "prova attest:\n" .. out):equals(0)
+		t:expect(out):contains("2 of 2 attested")
+
+		code, out = verb(tree.path, "owed")
+		t:expect(code, "prova owed:\n" .. out):equals(0)
+		t:expect(out):never():contains("UNPROVEN")
+		t:expect(out):never():contains("DANGLING")
+	end)
+
+	-- The skipped soak proof is backed by a backlog item, which attest does not gate. That is what
+	-- keeps the default run green above; here the item is shown to be the soak proof's, and cold.
+	prova.test("binds the soak proof to a backlog item, not a claim", {
+		covers = S .. "soak-is-backlog",
+	}, function(t)
+		local tree = t:use(chained)
+		local code, out = verb(tree.path, "specs --backlog")
+		t:expect(code, "prova specs --backlog:\n" .. out):equals(0)
+		t:expect(out):contains("docs/design/README.md#greeting-under-soak")
+
+		code, out = verb(tree.path, "owed")
+		t:expect(out):contains("BACKLOGGED")
+		t:expect(out):contains("soak: the suite holds up under an extended run")
+
+		code, out = verb(tree.path, "specs --claims")
+		t:expect(out):never():contains("greeting-under-soak")
 	end)
 end)

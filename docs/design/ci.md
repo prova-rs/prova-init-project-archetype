@@ -19,3 +19,9 @@ The workflow checks out the repository with `actions/checkout@v5` and runs the s
 
 Both actions ride floating major tags, so a project picks up compatible fixes without a bump. A
 project whose policy requires commit SHAs pins them in its own copy.
+
+## The spec gates
+
+<!-- claim: ci-gates-the-chain -->
+After the suite runs, the workflow runs `prova attest` and then `prova specs backfill`. A claim
+without a passing proof, or a proof without a claim, fails the build.

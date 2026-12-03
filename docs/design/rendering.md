@@ -2,7 +2,7 @@
 
 This document describes how the archetype renders and what lands on disk. For what the rendered
 manifest says, see [Manifest](manifest.md). For the CI workflow, see [CI](ci.md). For the starter
-proofs, see [Starter suite](starter-suite.md).
+proofs and the starter spec, see [Starter suite](starter-suite.md).
 
 Each normative statement carries a `<!-- claim: id -->` anchor. A proof in `proofs/` names the claims
 it discharges with `covers`, and `prova owed` lists any claim that no proof covers.
@@ -22,7 +22,7 @@ proof instead of a silent one.
 A render produces a project with prova's own files in a `.prova/` nook and the proofs at the root:
 `.prova/prova.toml`, `.prova/packages/README.md`, `.prova/packages/lib/init.lua`,
 `.prova/packages/lib/prova.toml`, `.prova/packages/lib/README.md`, `proofs/example.prova.lua`,
-`.gitignore`, and `.github/workflows/proofs.yaml`.
+`docs/design/README.md`, `.gitignore`, and `.github/workflows/proofs.yaml`.
 
 <!-- claim: fully-rendered -->
 No template marker survives a render. No rendered file contains `{{`, `{%` or `{#`.

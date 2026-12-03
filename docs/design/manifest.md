@@ -30,3 +30,10 @@ failing mid-run on a feature it lacks.
 <!-- claim: no-retired-surface -->
 A fresh project uses no retired prova surface. The manifest has no `[run] config` key, no
 `.prova/config.lua` renders, and `prova run --list` prints no deprecation warning.
+
+## The spec
+
+<!-- claim: declares-spec-source -->
+The manifest declares `docs/design` as a `[[specs.source]]` of type `directory`. The design docs
+there are the project's spec from the first commit, and `prova owed`, `prova specs backfill` and
+`prova attest` reconcile them with the proofs.

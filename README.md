@@ -37,11 +37,15 @@ added, the headless render starts failing and the interface change becomes visib
 ├── .gitignore              ignores /.luarc.json — the machine-local editor pointer
 ├── .github/workflows/
 │   └── proofs.yaml         CI: installs prova and runs the suite on push + PR
+├── docs/design/
+│   └── README.md           the starter spec: the docs → claims → proofs chain, and the
+│                           claims the starter proofs discharge with `covers`
 ├── proofs/
 │   └── example.prova.lua   starter suite — replace with your own proofs
 └── .prova/                 the nook: prova's own files, out of the way
     ├── prova.toml          the manifest — home is the nook's PARENT (the project root);
-    │                       declares [capabilities] and requires prova >= 0.30
+    │                       declares [capabilities], docs/design as its [[specs.source]],
+    │                       and requires prova >= 0.30
     └── packages/
         ├── README.md
         └── lib/            the project's shared library
@@ -55,13 +59,21 @@ Note what is **not** there: any entry for prova's generated state. The `--last-f
 held-topology run-state live in `.prova/var/`, which carries its own `.gitignore` of `*` — so nothing
 generated ever needs a line in the project's ignore file, at any nesting depth.
 
-CI is wired the same way you run it locally: the workflow's only real step is
+A new project starts with its spec chain wired. `docs/design/` holds design docs whose normative
+sentences carry `<!-- claim: id -->` anchors, and each starter proof names the claim it discharges
+with `covers`. Run `prova`, then `prova attest` to check every claim has a passing proof, and `prova
+specs backfill` to check every proof has a claim. `prova owed` lists what is still unproven. The
+starter's soak proof is skipped by default, so it covers a backlog item rather than a claim; the
+starter spec explains when to promote it.
+
+CI is wired the same way you run it locally: the workflow's main step is
 [`prova-rs/run-action`](https://github.com/prova-rs/run-action), which installs a released prova,
 puts it on PATH, and runs the suite the manifest declares. There is no separate CI command to keep in
-step with the local one — `prova` is both. Not on GitHub? Delete `.github/` and run `prova` from
-whatever runs your builds; the manifest is the whole contract. Both actions ride floating major tags
-(`@v4`, `@v1`), so compatible fixes arrive without a bump. A project whose policy requires commit
-SHAs pins them in its own copy.
+step with the local one — `prova` is both. After the suite, the workflow runs `prova attest` and
+`prova specs backfill`, so the spec chain gates every push and pull request. Not on GitHub? Delete
+`.github/` and run the same three commands from whatever runs your builds; the manifest is the whole
+contract. Both actions ride floating major tags (`@v5`, `@v1`), so compatible fixes arrive without a
+bump. A project whose policy requires commit SHAs pins them in its own copy.
 
 The manifest sits at `.prova/prova.toml` (the hidden-nested layout), which means **home is the project
 root** — the nook's parent. So `proofs/` stays visible at the root where an editor attaches, while

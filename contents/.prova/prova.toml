@@ -38,3 +38,18 @@ must_run = []                      # e.g. ["docker"], ["docker", "dotnet >= 9"]
 # "0.30" means "^0.30" and would refuse 0.31 and later.
 [requires]
 prova = ">= 0.30"
+
+# The spec: design docs whose normative sentences carry a `<!-- claim: id -->` anchor. A proof names
+# the claims it discharges with `covers = "docs/design/README.md#id"`, and three verbs reconcile the
+# two:
+#
+#   prova owed            — claims no proof covers yet (a report; it never fails the run)
+#   prova specs backfill  — proofs no claim backs. Non-zero if any.
+#   prova attest          — every claim covered by a proof that PASSED in the last run. Non-zero if
+#                           not: a skipped proof attests nothing.
+#
+# Absent by default in prova; this scaffold opts in so the chain is there from the first commit.
+# Add a `[[specs.source]]` per doc folder. `prova learn claims` has the rest.
+[[specs.source]]
+type = "directory"
+path = "docs/design"
