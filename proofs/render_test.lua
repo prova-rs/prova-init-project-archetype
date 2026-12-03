@@ -51,7 +51,7 @@ prova.test("the generated CI workflow is valid and runs the suite via run-action
 		end
 	end
 	-- Floating major tags on purpose: a project picks up compatible fixes without bumping a pin.
-	t:expect(uses):contains("actions/checkout@v4")
+	t:expect(uses):contains("actions/checkout@v5")
 	t:expect(uses):contains("prova-rs/run-action@v1")
 
 	-- No un-rendered template markers survived the `{% raw %}` wrapper.

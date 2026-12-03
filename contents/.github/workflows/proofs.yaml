@@ -11,7 +11,7 @@ jobs:
     steps:
       # Actions ride floating major tags: compatible fixes arrive without a bump in every project.
       # If your policy requires commit SHAs, pin them here (`uses: owner/action@<sha> # vX.Y.Z`).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Installs a released prova, puts it on PATH, and runs the suite declared in
       # .prova/prova.toml — the same command you run locally (`prova`), so local and CI can't drift.

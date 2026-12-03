@@ -9,7 +9,7 @@ jobs:
     name: Prova
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # This archetype proves itself: the suite renders it into a tempdir and then drives the RENDERED
       # project's own `prova`, so "it generated files" is never mistaken for "it works". Both the outer
