@@ -2,8 +2,10 @@
 
 An [Archetect](https://github.com/archetect/archetect) archetype that scaffolds a
 [Prova](https://github.com/prova-rs/prova) **package** — one `prova.toml`-rooted unit that runs its own
-proofs. This is the default shape: prova's own files tucked into a `.prova/` nook, a shared `lib`
-package ready to grow into, and a starter proof suite that runs green the moment it lands.
+proofs. This is the default shape, and only the core: prova's own files tucked into a `.prova/` nook,
+a shared `lib` package ready to grow into, three starter proofs that run green the moment they land,
+and CI. Specs, topologies and capabilities are opt-in; the render ends by naming the `prova learn`
+topic for each.
 
 It's wired into prova's built-in `prova init` catalog, so the usual way to use it is:
 
@@ -11,7 +13,7 @@ It's wired into prova's built-in `prova init` catalog, so the usual way to use i
 prova init project
 ```
 
-(or `archetect render https://github.com/prova-rs/prova-init-project-archetype.git#v1` directly).
+(or `archetect render https://github.com/prova-rs/prova-init-project-archetype.git#v3` directly).
 
 Its sibling is
 [`prova-init-package-archetype`](https://github.com/prova-rs/prova-init-package-archetype): the same
@@ -24,7 +26,7 @@ self-test.
 a headless render with no answers is the whole interface:
 
 ```sh
-archetect render <git-url>#v1 --destination <dir> --headless
+archetect render <git-url>#v3 --destination <dir> --headless
 ```
 
 That promptlessness is itself held under proof (`proofs/render_test.lua`), so if a prompt is ever
@@ -37,41 +39,30 @@ added, the headless render starts failing and the interface change becomes visib
 ├── .gitignore              ignores /.luarc.json — the machine-local editor pointer
 ├── .github/workflows/
 │   └── proofs.yaml         CI: installs prova and runs the suite on push + PR
-├── docs/design/
-│   └── README.md           the starter spec: the docs → claims → proofs chain, and the
-│                           claims the starter proofs discharge with `covers`
 ├── proofs/
-│   └── example.prova.lua   starter suite — replace with your own proofs
+│   └── example.prova.lua   three starter proofs: a lib helper, a shared fixture, a real process
 └── .prova/                 the nook: prova's own files, out of the way
     ├── prova.toml          the manifest — home is the nook's PARENT (the project root);
-    │                       declares [capabilities], docs/design as its [[specs.source]],
-    │                       and requires prova >= 0.30
+    │                       [run], a ci profile, and requires prova >= 0.30
     └── packages/
-        ├── README.md
         └── lib/            the project's shared library
             ├── prova.toml  its [package] manifest — `lib` is a package too
-            ├── init.lua    the namespace — `require("lib")` from any proof; exports the
-            │               `soak` capability predicate
-            └── README.md
+            └── init.lua    the namespace — `require("lib")` from any proof
 ```
 
 Note what is **not** there: any entry for prova's generated state. The `--last-failed` record and
 held-topology run-state live in `.prova/var/`, which carries its own `.gitignore` of `*` — so nothing
 generated ever needs a line in the project's ignore file, at any nesting depth.
 
-A new project starts with its spec chain wired. `docs/design/` holds design docs whose normative
-sentences carry `<!-- claim: id -->` anchors, and each starter proof names the claim it discharges
-with `covers`. Run `prova`, then `prova attest` to check every claim has a passing proof, and `prova
-specs backfill` to check every proof has a claim. `prova owed` lists what is still unproven. The
-starter's soak proof is skipped by default, so it covers a backlog item rather than a claim; the
-starter spec explains when to promote it.
+A spec is opt-in. To make design docs the spec your proofs discharge, add a `[[specs.source]]` to
+the manifest and `covers` to the proofs (`prova learn claims`); CI can then gate on `prova attest`
+and `prova specs backfill` after the suite.
 
 CI is wired the same way you run it locally: the workflow's main step is
 [`prova-rs/run-action`](https://github.com/prova-rs/run-action), which installs a released prova,
 puts it on PATH, and runs the suite the manifest declares. There is no separate CI command to keep in
-step with the local one — `prova` is both. After the suite, the workflow runs `prova attest` and
-`prova specs backfill`, so the spec chain gates every push and pull request. Not on GitHub? Delete
-`.github/` and run the same three commands from whatever runs your builds; the manifest is the whole
+step with the local one — `prova` is both. Not on GitHub? Delete `.github/` and run `prova` from
+whatever runs your builds; the manifest is the whole
 contract. Both actions ride floating major tags (`@v5`, `@v1`), so compatible fixes arrive without a
 bump. A project whose policy requires commit SHAs pins them in its own copy.
 
@@ -119,7 +110,7 @@ prova attest                      # then: every claim in docs/design/ proven by 
 prova specs backfill              # and every proof backed by a claim
 ```
 
-While iterating before cutting a `v1` tag, render against the local working copy with `--local`:
+While iterating before cutting a tag, render against the local working copy with `--local`:
 
 ```sh
 archetect render --local <git-url> --dest /tmp/out
@@ -130,7 +121,7 @@ archetect render --local <git-url> --dest /tmp/out
 Releases are automated by the
 [`archetect-actions/repository-release`](https://github.com/archetect-actions/repository-release)
 action under `.github/workflows/`. Consumers reference a specific version by suffixing the git URL
-with `#v1` (or `#v1.3`, etc.) — which is how prova's built-in catalog pins it, so scaffolding doesn't
+with `#v3` (or `#v3.0`, etc.) — which is how prova's built-in catalog pins it, so scaffolding doesn't
 drift when `main` moves.
 
 ## Author

@@ -2,7 +2,7 @@
 
 This document describes how the archetype renders and what lands on disk. For what the rendered
 manifest says, see [Manifest](manifest.md). For the CI workflow, see [CI](ci.md). For the starter
-proofs and the starter spec, see [Starter suite](starter-suite.md).
+proofs, see [Starter suite](starter-suite.md).
 
 Each normative statement carries a `<!-- claim: id -->` anchor. A proof in `proofs/` names the claims
 it discharges with `covers`, and `prova owed` lists any claim that no proof covers.
@@ -19,10 +19,17 @@ proof instead of a silent one.
 ## The layout
 
 <!-- claim: layout -->
-A render produces a project with prova's own files in a `.prova/` nook and the proofs at the root:
-`.prova/prova.toml`, `.prova/packages/README.md`, `.prova/packages/lib/init.lua`,
-`.prova/packages/lib/prova.toml`, `.prova/packages/lib/README.md`, `proofs/example.prova.lua`,
-`docs/design/README.md`, `.gitignore`, and `.github/workflows/proofs.yaml`.
+A render produces the core of a project and nothing else: prova's own files in a `.prova/` nook and
+the proofs at the root. It writes exactly `.prova/prova.toml`, `.prova/packages/lib/init.lua`,
+`.prova/packages/lib/prova.toml`, `proofs/example.prova.lua`, `.gitignore`, and
+`.github/workflows/proofs.yaml`. Specs, topologies and capabilities are opt-in, added when a project
+needs them.
+
+<!-- claim: says-what-else -->
+After rendering, the archetype names what it wrote and what else a project can add, each by the
+`prova learn` topic that teaches it: `claims` (a spec the proofs discharge), `topologies` (an
+environment the proofs run against), `capabilities` (what a test needs, and what CI guarantees) and
+`effect` (seeing a proof fail).
 
 <!-- claim: fully-rendered -->
 No template marker survives a render. No rendered file contains `{{`, `{%` or `{#`.
