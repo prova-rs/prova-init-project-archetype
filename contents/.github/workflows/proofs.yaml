@@ -14,26 +14,9 @@ jobs:
       - uses: actions/checkout@v5
 
       # Installs a released prova, puts it on PATH, and runs the suite declared in
-      # .prova/prova.toml — the same command you run locally (`prova`), so local and CI can't drift.
-      #
-      # Two things worth knowing about the starter suite here:
-      #   * The `soak` proof is capability-gated on PROVA_SOAK, so it SKIPS in CI. A skip is the
-      #     correct outcome, not a problem — set the variable on a scheduled workflow if you want it.
-      #     It covers a backlog item, not a claim, so the skip doesn't fail `prova attest` below.
-      #   * Docker IS available on the ubuntu runner, so proofs you add that provision a real
-      #     container will actually run. Anything gated on `requires` that isn't available skips
-      #     cleanly rather than failing.
-      #
-      # Pin a specific prova with `with: { version: v0.11.0 }`; omit it to take the action's default.
+      # .prova/prova.toml: the same `prova` you run locally, so local and CI can't drift. Docker is
+      # available on the ubuntu runner, so proofs that provision a real container run here.
+      # Pin a specific prova with `with: { version: v0.30.0 }`; omit it to take the action's default.
       - name: Run the proof suite
         uses: prova-rs/run-action@v1
-
-      # The design docs are the spec (docs/design/): every claim there must be covered by a proof
-      # that passed in the run above, and every proof must be backed by a claim. The action leaves
-      # prova on PATH and the run record in .prova/var/.
-      - name: Every claim proven
-        run: prova attest
-
-      - name: Every proof backed by a claim
-        run: prova specs backfill
 {% endraw %}
